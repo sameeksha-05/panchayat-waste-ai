@@ -1,0 +1,14 @@
+sequenceDiagram
+  actor W as Worker
+  participant UI as Register Bag page
+  participant API as FastAPI
+  participant DB as SQLite
+
+  W->>UI: Fill location, round, weight, notes
+  UI->>UI: Validate required fields
+  UI->>API: POST /api/bags
+  API->>API: Validate and check round is not Completed
+  API->>DB: Generate next bag_id, insert bag (status Registered)
+  API->>DB: Insert bag_event Registered
+  API-->>UI: New bag with ID
+  UI-->>W: Show ID, offer Scan this bag

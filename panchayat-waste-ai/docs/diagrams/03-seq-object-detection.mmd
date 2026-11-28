@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant DC as Detector client
+  participant API as FastAPI route
+  participant INF as Inference service
+  participant M as Detection model
+  participant DB as SQLite
+
+  DC->>API: POST frame (JPEG) for session
+  API->>INF: frame bytes
+  INF->>INF: Decode, resize, normalise
+  INF->>M: Run inference
+  M-->>INF: Raw boxes, classes, scores
+  INF->>INF: Non-max suppression, drop low scores
+  INF->>INF: Map classes to waste_categories
+  INF->>INF: Suspicion rules<br/>unsuitable category, sanitary-like shape,<br/>or opaque wrapped item and score above threshold
+  INF-->>API: Detections (label, confidence, box, suspicious, reason)
+  API->>DB: Insert detections rows
+  API->>DB: For each suspicious one insert flagged_item (status Pending)
+  API->>DB: Insert alert
+  API-->>DC: JSON detections

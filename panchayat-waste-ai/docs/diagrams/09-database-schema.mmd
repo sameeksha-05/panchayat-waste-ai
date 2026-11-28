@@ -1,0 +1,124 @@
+erDiagram
+  USERS ||--o{ COLLECTION_ROUNDS : "is assigned"
+  USERS ||--o{ BAGS : registers
+  USERS ||--o{ SCAN_SESSIONS : runs
+  USERS ||--o{ FLAGGED_ITEMS : verifies
+  USERS ||--o{ STORAGE_INSPECTIONS : performs
+  USERS ||--o{ BAG_EVENTS : performs
+  LOCATIONS ||--o{ BAGS : "collected at"
+  COLLECTION_ROUNDS ||--o{ BAGS : contains
+  BAGS ||--o{ SCAN_SESSIONS : "scanned in"
+  BAGS ||--o{ FLAGGED_ITEMS : has
+  BAGS ||--o{ STORAGE_INSPECTIONS : "inspected in"
+  BAGS ||--o{ BAG_EVENTS : "history of"
+  BAGS ||--o{ ALERTS : triggers
+  SCAN_SESSIONS ||--o{ DETECTIONS : produces
+  WASTE_CATEGORIES ||--o{ DETECTIONS : "labels"
+  DETECTIONS ||--o| FLAGGED_ITEMS : "may create"
+  STORAGE_BAYS ||--o{ STORAGE_INSPECTIONS : "location of"
+
+  USERS {
+    int id PK
+    string name
+    string role "worker or admin"
+    datetime created_at
+  }
+  LOCATIONS {
+    int id PK
+    string ward
+    string name
+  }
+  COLLECTION_ROUNDS {
+    string id PK "for example R-2026-10-A"
+    string name
+    date round_date
+    string wards
+    string status "Planned, In Progress, Completed"
+    int assigned_user_id FK
+  }
+  BAGS {
+    string id PK "for example BAG-0001"
+    string round_id FK
+    int location_id FK
+    int registered_by FK
+    float weight_kg
+    string status "Registered, Scanned, Verified, Contaminated, Unresolved"
+    string storage_status "Not Stored, In Storage, Inspected"
+    string notes
+    datetime registered_at
+  }
+  WASTE_CATEGORIES {
+    int id PK
+    string name UK
+    boolean is_accepted
+    string color
+    string description
+  }
+  SCAN_SESSIONS {
+    int id PK
+    string bag_id FK "nullable for practice scans"
+    int user_id FK
+    datetime started_at
+    datetime ended_at
+    string detector_mode "simulated or model"
+    string model_version
+    int total_detections
+    int suspicious_count
+  }
+  DETECTIONS {
+    int id PK
+    int session_id FK
+    int category_id FK
+    float confidence
+    float box_x
+    float box_y
+    float box_w
+    float box_h
+    boolean is_suspicious
+    string reason
+    datetime detected_at
+  }
+  FLAGGED_ITEMS {
+    int id PK
+    int detection_id FK "unique"
+    string bag_id FK
+    string status "Pending, Verified, Contaminated, Unresolved"
+    string note
+    int verified_by FK "nullable"
+    datetime created_at
+    datetime resolved_at
+  }
+  STORAGE_BAYS {
+    int id PK
+    string name UK
+    boolean is_quarantine
+  }
+  STORAGE_INSPECTIONS {
+    int id PK
+    string bag_id FK
+    int bay_id FK
+    int inspector_id FK
+    string result "Clean, Contaminated, Needs Review"
+    string note
+    datetime inspected_at
+  }
+  BAG_EVENTS {
+    int id PK
+    string bag_id FK
+    int user_id FK
+    string event_type "Registered, Scanned, Verified, Stored ..."
+    string note
+    datetime created_at
+  }
+  ALERTS {
+    int id PK
+    string bag_id FK "nullable"
+    string level "info, warning, danger"
+    string message
+    boolean acknowledged
+    datetime created_at
+  }
+  APP_SETTINGS {
+    string key PK
+    string value
+  }

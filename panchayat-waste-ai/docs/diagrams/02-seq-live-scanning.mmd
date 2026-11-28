@@ -1,0 +1,27 @@
+sequenceDiagram
+  actor W as Worker
+  participant UI as Scanner page
+  participant CAM as Camera (browser)
+  participant DC as Detector client
+  participant API as FastAPI
+  participant DB as SQLite
+
+  W->>UI: Choose bag, press Start Scan
+  UI->>CAM: getUserMedia()
+  CAM-->>UI: Video stream (or permission error)
+  UI->>API: POST /api/scans (bag_id, mode)
+  API->>DB: Insert scan_session
+  API-->>UI: session_id
+  loop Every scan interval while running
+    UI->>DC: detect(video)
+    DC->>API: POST /api/scans/{id}/frames (JPEG)
+    API-->>DC: Detections (see 2.2)
+    DC-->>UI: Boxes and labels
+    UI->>UI: Draw boxes, update suspicious counter
+  end
+  W->>UI: Pause / Resume (stops or restarts the loop)
+  W->>UI: Stop Scan
+  UI->>API: PATCH /api/scans/{id} (ended_at)
+  API->>DB: Update totals, set bag status Scanned
+  API->>DB: Add bag_event Scanned
+  API-->>UI: Session summary

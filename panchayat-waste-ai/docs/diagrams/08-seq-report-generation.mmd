@@ -1,0 +1,20 @@
+sequenceDiagram
+  actor A as Administrator
+  participant UI as Reports page
+  participant API as FastAPI
+  participant SVC as Report service
+  participant DB as SQLite
+
+  A->>UI: Choose report type, dates, status
+  UI->>API: GET /api/reports/summary (filters)
+  API->>SVC: Build summary
+  SVC->>DB: Aggregate bags, flagged_items, inspections
+  DB-->>SVC: Rows
+  SVC-->>API: Totals and table rows
+  API-->>UI: JSON for preview and charts
+  A->>UI: Press Export CSV
+  UI->>API: GET /api/reports/export.csv (same filters)
+  API->>SVC: Generate CSV
+  SVC->>DB: Query filtered rows
+  SVC-->>API: CSV text
+  API-->>UI: File download (text/csv)

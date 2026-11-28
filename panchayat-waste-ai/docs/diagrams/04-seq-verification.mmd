@@ -1,0 +1,22 @@
+sequenceDiagram
+  actor W as Worker
+  participant UI as Results / Scanner panel
+  participant API as FastAPI
+  participant DB as SQLite
+
+  W->>UI: Select a flagged item
+  UI->>API: GET /api/items/{id}
+  API->>DB: Read flagged_item and detection
+  API-->>UI: Item details
+  W->>W: Physically checks the item
+  W->>UI: Choose Verified, Contaminated or Unresolved, add note
+  UI->>API: PATCH /api/items/{id} (status, note)
+  API->>DB: Update flagged_item, set verified_by and resolved_at
+  API->>API: Recompute bag status from all its items
+  API->>DB: Update bag status
+  API->>DB: Add bag_event
+  alt Contaminated or Unresolved
+    API->>DB: Insert alert
+  end
+  API-->>UI: Updated item and bag status
+  UI->>UI: Refresh counters and dashboard numbers

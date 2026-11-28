@@ -1,0 +1,23 @@
+sequenceDiagram
+  actor W as Worker
+  participant UI as Storage page
+  participant API as FastAPI
+  participant DB as SQLite
+
+  W->>UI: Open Storage Inspection
+  UI->>API: GET /api/bags?storage=Not Stored&scanned=true
+  API->>DB: Query bags waiting for storage
+  API-->>UI: List
+  W->>UI: Place a bag in a bay
+  UI->>API: POST /api/bags/{id}/store (bay)
+  API->>DB: Set storage In Storage, add bag_event Stored
+  W->>UI: Inspect a stored bag (optionally scan it, see 2.1)
+  W->>UI: Submit result Clean, Contaminated or Needs Review, with note
+  UI->>API: POST /api/inspections
+  API->>DB: Insert storage_inspection
+  API->>DB: Set storage Inspected, update bag status if needed
+  API->>DB: Add bag_event Storage Inspected
+  opt Contaminated
+    API->>DB: Insert alert
+  end
+  API-->>UI: Saved inspection

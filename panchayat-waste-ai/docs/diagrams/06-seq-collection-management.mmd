@@ -1,0 +1,29 @@
+sequenceDiagram
+  actor A as Administrator
+  actor W as Worker
+  participant UI as Rounds page
+  participant API as FastAPI
+  participant DB as SQLite
+
+  A->>UI: Create round (name, date, wards, worker)
+  UI->>API: POST /api/rounds
+  API->>DB: Insert collection_round (status Planned)
+  API-->>UI: Round created
+  W->>UI: Start round
+  UI->>API: PATCH /api/rounds/{id} (In Progress)
+  API->>DB: Update status
+  W->>UI: Register bags during the round (see 2.4)
+  W->>UI: Complete round
+  UI->>API: PATCH /api/rounds/{id} (Completed)
+  API->>DB: Update status
+  UI->>API: GET /api/rounds
+  API->>DB: Query rounds with bag counts and statuses
+  API-->>UI: Progress per round
+  A->>UI: Delete a round
+  UI->>API: DELETE /api/rounds/{id}
+  alt Round has bags
+    API-->>UI: 409 Conflict
+  else Empty round
+    API->>DB: Delete round
+    API-->>UI: 204 No Content
+  end

@@ -1,0 +1,31 @@
+flowchart LR
+  subgraph Browser["Frontend – React + Vite (runs in worker's browser or phone)"]
+    UI["Pages: Scanner, Bags, Results,<br/>Rounds, Storage, Analytics, Reports, Settings"]
+    STATE["App state / API client<br/>context/AppContext.jsx + services/api.js"]
+    CAM["Camera module<br/>getUserMedia video stream"]
+    DETCLIENT["Detector client<br/>services/detector.js<br/>captures frames, draws boxes"]
+  end
+
+  subgraph Backend["Backend – Python FastAPI"]
+    API["REST API routers<br/>auth, bags, rounds, scans,<br/>items, inspections, reports, categories"]
+    SVC["Business logic<br/>status rules, traceability events,<br/>statistics, CSV export"]
+    INF["AI inference service<br/>1. preprocess frame<br/>2. object-detection model<br/>3. suspicion rules"]
+  end
+
+  DB[("SQLite database<br/>via SQLAlchemy")]
+  FILES[("Optional frame snapshots<br/>local file storage")]
+  MODEL[["Trained object-detection model<br/>for example YOLO"]]
+
+  UI --> STATE
+  UI --> CAM
+  CAM -->|"video frames"| DETCLIENT
+  DETCLIENT -->|"POST frame (JPEG)"| API
+  STATE -->|"JSON over HTTP"| API
+  API --> SVC
+  API -->|"frame"| INF
+  INF --> MODEL
+  INF -->|"detections: label, confidence, box, suspicious"| API
+  SVC --> DB
+  API --> DB
+  INF -.->|"only if enabled"| FILES
+  API -->|"JSON / CSV"| STATE
