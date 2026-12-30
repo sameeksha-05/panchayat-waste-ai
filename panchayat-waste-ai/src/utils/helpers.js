@@ -50,3 +50,16 @@ export const STATUS_TONE = {
   Unresolved: 'amber', Pending: 'danger', Planned: 'neutral', 'In Progress': 'teal', Completed: 'green',
   'Not Stored': 'neutral', 'In Storage': 'teal', Inspected: 'green', Clean: 'green', 'Needs Review': 'amber',
 };
+
+// Number of Contaminated bags per location in the last `days` days
+export function hotspotCounts(bags, days = 90) {
+  const since = Date.now() - days * 24 * 60 * 60 * 1000;
+  const counts = {};
+  bags.forEach((b) => {
+    if (b.status === 'Contaminated' && new Date(b.registeredAt).getTime() >= since) {
+      counts[b.location] = (counts[b.location] || 0) + 1;
+    }
+  });
+  return counts;
+}
+export const HOTSPOT_LIMIT = 2; // flag a location after this many contaminated bags

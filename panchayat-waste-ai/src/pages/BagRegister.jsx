@@ -4,15 +4,20 @@ import { PackagePlus } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { Field, Notice, PageHeader } from '../components/ui.jsx';
 import { LOCATIONS } from '../data/seed.js';
+import { hotspotCounts, HOTSPOT_LIMIT } from '../utils/helpers.js';
 
 export default function BagRegister() {
-  const { registerBag, nextBagId, rounds, toast } = useApp();
+  const { registerBag, nextBagId, rounds, bags, toast } = useApp();
   const navigate = useNavigate();
   const openRounds = rounds.filter((r) => r.status !== 'Completed');
   const [form, setForm] = useState({ location: '', round: openRounds.find((r) => r.status === 'In Progress')?.id || '', weightKg: '', notes: '' });
   const [errors, setErrors] = useState({});
 
   const set = (k) => (e) => { setForm((f) => ({ ...f, [k]: e.target.value })); setErrors((er) => ({ ...er, [k]: '' })); };
+
+  // Repeat-contamination check for the selected location
+  const locationCount = form.location ? (hotspotCounts(bags)[form.location] || 0) : 0;
+  const isHotspot = locationCount >= HOTSPOT_LIMIT;
 
   const validate = () => {
     const er = {};
@@ -60,6 +65,15 @@ export default function BagRegister() {
               <input className="input" type="number" step="0.1" min="0" value={form.weightKg} onChange={set('weightKg')} placeholder="e.g. 4.5" />
             </Field>
           </div>
+
+          {isHotspot && (
+            <div style={{ marginBottom: 14 }}>
+              <Notice type="warn">
+                <b>Repeat contamination:</b> this location had {locationCount} contaminated bags recently. Inspect this bag carefully.
+              </Notice>
+            </div>
+          )}
+
           <Field label="Notes (optional)" error={errors.notes}>
             <textarea className="textarea" value={form.notes} onChange={set('notes')} placeholder="e.g. Bag was tied tightly, smells damp" />
           </Field>

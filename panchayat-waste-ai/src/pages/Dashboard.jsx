@@ -7,7 +7,7 @@ import { useApp } from '../context/AppContext.jsx';
 import { Badge, EmptyState, PageHeader, PageSkeleton, StatCard } from '../components/ui.jsx';
 import useLoading from '../hooks/useLoading.js';
 import { byDay, CHART_COLORS, statusBreakdown } from '../utils/analytics.js';
-import { fmtConfidence, fmtDateTime } from '../utils/helpers.js';
+import { fmtConfidence, fmtDateTime, hotspotCounts, HOTSPOT_LIMIT } from '../utils/helpers.js';
 
 export default function Dashboard() {
   const { stats, bags, items, alerts, rounds, settings } = useApp();
@@ -18,6 +18,10 @@ export default function Dashboard() {
   const days = byDay(items, 7);
   const activeRound = rounds.find((r) => r.status === 'In Progress');
   const pendingItems = items.filter((i) => i.status === 'Pending').slice(0, 4);
+  // Locations with repeated contamination (see hotspotCounts and HOTSPOT_LIMIT in helpers.js)
+  const hotspots = Object.entries(hotspotCounts(bags))
+    .filter(([, n]) => n >= HOTSPOT_LIMIT)
+    .sort((a, b) => b[1] - a[1]);
 
   return (
     <>
@@ -114,6 +118,22 @@ export default function Dashboard() {
             </>
           ) : <EmptyState title="No round in progress" text="Start one from Collection Rounds." />}
         </div>
+      </div>
+
+      <div className="card" style={{ marginTop: 18 }}>
+        <div className="card-head"><h3>Problem areas (repeat contamination)</h3></div>
+        {hotspots.length === 0 ? (
+          <EmptyState title="No problem areas" text={`A location appears here after ${HOTSPOT_LIMIT} contaminated bags in 90 days.`} icon={CheckCircle2} />
+        ) : (
+          <div className="stack" style={{ gap: 12 }}>
+            {hotspots.map(([location, count]) => (
+              <div key={location} className="row" style={{ justifyContent: 'space-between' }}>
+                <div style={{ fontWeight: 600 }}>{location}</div>
+                <Badge tone="danger">{count} contaminated bags</Badge>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   );
