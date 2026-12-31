@@ -29,7 +29,9 @@ export default function Scanner() {
   const camera = useCamera();
   const registeredId = useLocation().state?.registeredId; // set only when arriving straight from Register Bag
 
-  const [mode, setMode] = useState('model'); // 'model' = generic browser model | 'api' = your trained model on the backend | 'demo' = simulated
+  const [mode, setMode] = useState(() => {
+  return settings?.detectionMode === 'api' ? 'api' : 'model';
+}); // 'model' = generic browser model | 'api' = your trained model on the backend | 'demo' = simulated
   const isLive = mode !== 'demo'; // both 'model' and 'api' run on real camera frames
   const [modelStatus, setModelStatus] = useState('idle'); // idle | loading | ready | error
   const [modelError, setModelError] = useState('');

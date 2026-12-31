@@ -67,7 +67,7 @@ export default function Settings() {
           <Field label="Detection source">
             <select className="select" value={draft.detectionMode} onChange={(e) => setD('detectionMode', e.target.value)}>
               <option value="simulated">Simulated (demo, no AI model)</option>
-              <option value="api" disabled>Trained model on the backend (choose it on the Live Scanner page)</option>
+              <option value="api">Trained model on the backend (choose it on the Live Scanner page)</option>
             </select>
           </Field>
           <Field label="Backend address (trained model)">
