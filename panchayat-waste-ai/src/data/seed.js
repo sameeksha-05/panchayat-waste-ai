@@ -17,7 +17,7 @@ export const DEFAULT_SETTINGS = {
   suspicionThreshold: 0.55,
   scanIntervalMs: 1800,
   detectionMode: 'simulated', // 'simulated' | 'api' (future)
-  apiUrl: 'http://localhost:8000',
+  apiUrl: import.meta.env.VITE_API_URL || 'http://localhost:8000',
   soundAlerts: false,
 };
 
