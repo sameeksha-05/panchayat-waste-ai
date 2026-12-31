@@ -16,8 +16,8 @@ export const DEFAULT_SETTINGS = {
   workerName: 'Enter Name',
   suspicionThreshold: 0.55,
   scanIntervalMs: 1800,
-  detectionMode: 'simulated', // 'simulated' | 'api' (future)
-  apiUrl: import.meta.env.VITE_API_URL || 'http://localhost:8000',
+  detectionMode: 'api', // 'simulated' | 'api' (future)
+  apiUrl: 'https://panchayat-waste-ai.onrender.com',
   soundAlerts: false,
 };
 
