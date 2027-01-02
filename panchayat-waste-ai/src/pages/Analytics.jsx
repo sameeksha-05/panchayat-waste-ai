@@ -16,6 +16,7 @@ const ChartBox = ({ title, children, empty }) => (
   </div>
 );
 
+
 export default function Analytics() {
   const { bags, items, rounds } = useApp();
   const loading = useLoading(500);
